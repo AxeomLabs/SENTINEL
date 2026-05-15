@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SENTINEL | Autonomous Incident Response</title>
+    <meta name="description" content="Self-healing infrastructure intelligence. Detects, investigates, remediates, and learns without human intervention.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <!-- TOAST NOTIFICATIONS -->
+    <div id="toast-container"></div>
+
+    <!-- HEADER -->
+    <header id="header">
+        <div class="header-left">
+            <div class="logo-mark">S</div>
+            <div class="logo-group">
+                <span class="logo-text">SENTINEL</span>
+                <span class="logo-sub">Autonomous Incident Response</span>
+            </div>
+        </div>
+        <div class="header-center">
+            <div class="kpi-row">
+                <div class="kpi">
+                    <span class="kpi-value" id="stat-memory">0</span>
+                    <span class="kpi-label">MEMORY</span>
+                </div>
+                <div class="kpi-divider"></div>
+                <div class="kpi">
+                    <span class="kpi-value" id="stat-total">0</span>
+                    <span class="kpi-label">INCIDENTS</span>
+                </div>
+                <div class="kpi-divider"></div>
+                <div class="kpi">
+                    <span class="kpi-value" id="stat-resolved">0</span>
+                    <span class="kpi-label">RESOLVED</span>
+                </div>
+                <div class="kpi-divider"></div>
+                <div class="kpi">
+                    <span class="kpi-value accent-blue" id="stat-mttr">--</span>
+                    <span class="kpi-label">AVG MTTR</span>
+                </div>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="mode-pill" id="mode-pill" onclick="toggleMode()">
+                <span class="mode-dot" id="mode-dot"></span>
+                <span id="mode-text">AUTO</span>
+            </div>
+            <div class="conn-pill" id="conn-pill">
+                <span class="conn-dot" id="conn-dot"></span>
+                <span id="conn-text">Connecting</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN LAYOUT -->
+    <main id="main-grid">
+
+        <!-- LEFT COLUMN -->
+        <section class="col col-left">
+
+            <!-- Trigger -->
+            <button id="chaos-btn" class="trigger-btn" onclick="triggerChaos()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                Trigger Incident
+            </button>
+
+            <!-- Incident Card -->
+            <div id="incident-card" class="card incident-card hidden">
+                <div class="card-row spread">
+                    <div class="card-row gap-8">
+                        <span id="incident-severity" class="pill pill-red">P1</span>
+                        <span id="incident-id" class="mono text-muted">--</span>
+                    </div>
+                    <span id="incident-status" class="pill pill-blue">--</span>
+                </div>
+                <h3 id="incident-title" class="incident-title">--</h3>
+                <div class="card-row gap-16">
+                    <div class="meta-block">
+                        <span class="meta-label">SERVICES</span>
+                        <span id="incident-services" class="meta-value">--</span>
+                    </div>
+                    <div class="meta-block">
+                        <span class="meta-label">ELAPSED</span>
+                        <span id="incident-elapsed" class="meta-value mono">--</span>
+                    </div>
+                    <div class="meta-block" id="complexity-block" style="display:none">
+                        <span class="meta-label">COMPLEXITY</span>
+                        <span id="incident-complexity" class="meta-value mono">--</span>
+                    </div>
+                </div>
+                <div class="progress-track">
+                    <div id="progress-bar" class="progress-fill"></div>
+                </div>
+            </div>
+
+            <!-- Agent Pipeline -->
+            <div class="card">
+                <div class="card-title">AGENT PIPELINE</div>
+                <div id="agent-graph" class="agent-list">
+                    <div class="agent-row" id="node-orchestrator" data-agent="orchestrator">
+                        <div class="agent-indicator"></div>
+                        <div class="agent-info">
+                            <span class="agent-name">Orchestrator</span>
+                            <span class="agent-role">Execution DAG builder</span>
+                        </div>
+                        <span class="agent-status">idle</span>
+                    </div>
+                    <div class="parallel-bracket">
+                        <div class="bracket-label">PARALLEL</div>
+                        <div class="parallel-inner">
+                            <div class="agent-row" id="node-classifier" data-agent="classifier">
+                                <div class="agent-indicator"></div>
+                                <div class="agent-info">
+                                    <span class="agent-name">Classifier</span>
+                                    <span class="agent-role">Telemetry analyst</span>
+                                </div>
+                                <span class="agent-status">idle</span>
+                            </div>
+                            <div class="agent-row" id="node-memory_research" data-agent="memory_research">
+                                <div class="agent-indicator"></div>
+                                <div class="agent-info">
+                                    <span class="agent-name">Memory + Research</span>
+                                    <span class="agent-role">Pattern matcher</span>
+                                </div>
+                                <span class="agent-status">idle</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="agent-row" id="node-root_cause" data-agent="root_cause">
+                        <div class="agent-indicator"></div>
+                        <div class="agent-info">
+                            <span class="agent-name">Root Cause</span>
+                            <span class="agent-role">Hypothesis ranker</span>
+                        </div>
+                        <span class="agent-status">idle</span>
+                    </div>
+                    <div class="agent-row" id="node-remediation" data-agent="remediation">
+                        <div class="agent-indicator"></div>
+                        <div class="agent-info">
+                            <span class="agent-name">Remediation + Risk</span>
+                            <span class="agent-role">Planner and safety gate</span>
+                        </div>
+                        <span class="agent-status">idle</span>
+                    </div>
+                    <div class="agent-row" id="node-verification" data-agent="verification">
+                        <div class="agent-indicator"></div>
+                        <div class="agent-info">
+                            <span class="agent-name">Verification</span>
+                            <span class="agent-role">Recovery and postmortem</span>
+                        </div>
+                        <span class="agent-status">idle</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Historical Match -->
+            <div id="memory-match-card" class="card match-card hidden">
+                <div class="card-title">HISTORICAL MATCH</div>
+                <table class="data-table">
+                    <tr><td class="dt-label">Incident</td><td id="match-id" class="dt-value mono">--</td></tr>
+                    <tr><td class="dt-label">Date</td><td id="match-date" class="dt-value">--</td></tr>
+                    <tr>
+                        <td class="dt-label">Similarity</td>
+                        <td class="dt-value">
+                            <div class="inline-bar-wrap">
+                                <div id="match-bar" class="inline-bar" style="width:0"></div>
+                            </div>
+                            <span id="match-similarity" class="mono accent-green bold">--</span>
+                        </td>
+                    </tr>
+                    <tr><td class="dt-label">Resolution</td><td id="match-resolution" class="dt-value">--</td></tr>
+                </table>
+            </div>
+        </section>
+
+        <!-- CENTER COLUMN -->
+        <section class="col col-center">
+            <div class="card flex-card">
+                <div class="card-row spread">
+                    <div class="card-title">LIVE AGENT STREAM</div>
+                    <span id="event-count" class="counter-text">0 events</span>
+                </div>
+                <div id="event-log" class="event-log">
+                    <div class="event-placeholder">
+                        <div class="radar-wrap">
+                            <div class="radar-ping"></div>
+                            <div class="radar-ping d1"></div>
+                            <div class="radar-ping d2"></div>
+                            <div class="radar-core"></div>
+                        </div>
+                        <p class="ph-title">SENTINEL is monitoring</p>
+                        <p class="ph-sub">Trigger an incident to begin autonomous response</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SENTINEL Thinking Panel -->
+            <div id="thinking-panel" class="card hidden">
+                <div class="card-row spread">
+                    <div class="card-title">SENTINEL REASONING</div>
+                    <span id="thinking-agent" class="pill pill-purple">--</span>
+                </div>
+                <div id="thinking-content" class="thinking-text"></div>
+            </div>
+        </section>
+
+        <!-- RIGHT COLUMN -->
+        <section class="col col-right">
+            <!-- Error Rate -->
+            <div class="card">
+                <div class="card-row spread">
+                    <div class="card-title">ERROR RATE TIMELINE</div>
+                    <span id="current-error-rate" class="mono live-rate">-- /min</span>
+                </div>
+                <canvas id="metrics-chart" class="chart-canvas"></canvas>
+            </div>
+
+            <!-- Action Confidence Score -->
+            <div id="confidence-panel" class="card hidden">
+                <div class="card-title">ACTION CONFIDENCE SCORE</div>
+                <div class="confidence-score-wrap">
+                    <div class="confidence-main">
+                        <span id="confidence-value" class="confidence-value">--</span>
+                        <span class="confidence-label">Composite Score</span>
+                    </div>
+                    <div class="confidence-breakdown">
+                        <div class="conf-dim">
+                            <span class="conf-dim-label">Root Cause</span>
+                            <div class="conf-bar-track"><div id="conf-bar-rc" class="conf-bar-fill"></div></div>
+                            <span id="conf-val-rc" class="mono conf-dim-val">--</span>
+                        </div>
+                        <div class="conf-dim">
+                            <span class="conf-dim-label">Memory Match</span>
+                            <div class="conf-bar-track"><div id="conf-bar-mem" class="conf-bar-fill conf-bar-green"></div></div>
+                            <span id="conf-val-mem" class="mono conf-dim-val">--</span>
+                        </div>
+                        <div class="conf-dim">
+                            <span class="conf-dim-label">Classification</span>
+                            <div class="conf-bar-track"><div id="conf-bar-cls" class="conf-bar-fill conf-bar-blue"></div></div>
+                            <span id="conf-val-cls" class="mono conf-dim-val">--</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Competing Hypotheses -->
+            <div id="hypothesis-panel" class="card hidden">
+                <div class="card-title">COMPETING HYPOTHESES</div>
+                <div id="hypothesis-list" class="hypothesis-list"></div>
+            </div>
+
+            <!-- Blast Radius -->
+            <div id="blast-radius-panel" class="card hidden">
+                <div class="card-title">BLAST RADIUS</div>
+                <div id="blast-radius-services" class="blast-radius-grid"></div>
+            </div>
+
+            <!-- Tool Calls -->
+            <div class="card flex-card">
+                <div class="card-row spread">
+                    <div class="card-title">TOOL CALLS</div>
+                    <span id="tool-count" class="counter-text">0</span>
+                </div>
+                <div id="tool-ledger" class="tool-ledger">
+                    <div class="tool-placeholder">Awaiting tool calls</div>
+                </div>
+            </div>
+
+            <!-- Postmortem -->
+            <div id="postmortem-panel" class="card hidden">
+                <div class="card-title">POSTMORTEM REPORT</div>
+                <div id="postmortem-content" class="postmortem-body"></div>
+            </div>
+
+            <!-- MTTR vs Human Comparison -->
+            <div id="mttr-panel" class="card hidden">
+                <div class="card-title">SENTINEL vs HUMAN RESPONSE</div>
+                <div class="mttr-comparison">
+                    <div class="mttr-row">
+                        <span class="mttr-label">SENTINEL MTTR</span>
+                        <span id="mttr-sentinel" class="mttr-value accent-green mono">--</span>
+                    </div>
+                    <div class="mttr-row">
+                        <span class="mttr-label">Industry Average</span>
+                        <span class="mttr-value text-muted mono">41 min</span>
+                    </div>
+                    <div class="mttr-divider"></div>
+                    <div class="mttr-row">
+                        <span class="mttr-label">Time Saved</span>
+                        <span id="mttr-saved" class="mttr-value accent-green mono">--</span>
+                    </div>
+                    <div class="mttr-row">
+                        <span class="mttr-label">Est. Cost Saved</span>
+                        <span id="mttr-cost" class="mttr-value accent-green mono">--</span>
+                    </div>
+                    <div class="mttr-source">Source: Atlassian State of Incidents 2023 / IBM Cost of Data Breach 2024</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

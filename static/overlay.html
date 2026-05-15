@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SENTINEL Demo Overlay</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: rgba(0, 0, 0, 0.82);
+    color: #ffffff;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    font-size: 20px;
+    font-weight: 500;
+    padding: 24px 32px;
+    line-height: 1.55;
+    letter-spacing: -0.01em;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  #text {
+    white-space: pre-line;
+    transition: opacity 0.3s ease;
+  }
+  #text.fade { opacity: 0; }
+  .counter {
+    position: fixed;
+    bottom: 12px;
+    right: 16px;
+    font-size: 11px;
+    color: #555;
+    font-family: monospace;
+  }
+  .hint {
+    position: fixed;
+    bottom: 12px;
+    left: 16px;
+    font-size: 11px;
+    color: #444;
+    font-family: monospace;
+  }
+</style>
+</head>
+<body>
+<div id="text"></div>
+<div class="counter" id="counter">1/17</div>
+<div class="hint">SPACE / Arrow keys to navigate</div>
+
+<script>
+const overlays = [
+  "3:47am. order-service is down.\n340 errors per minute.\nYour on-call engineer is asleep.",
+  "SENTINEL receives the webhook.",
+  "Orchestrator builds the investigation graph.\nClassifier and Memory agents run in parallel.",
+  "85% match against a historical incident.\nSame service. Same error pattern.\nSENTINEL has seen this before.",
+  "Root cause ranked by evidence weight.\nConnection pool exhaustion -- 87% confidence.",
+  "Risk Agent rejected the rollback plan.\nReason: 90-second auth outage during peak traffic.\nAgents resolved the conflict autonomously.",
+  "Composite confidence: 74%.\nBelow the 75% autonomous execution threshold.\nSENTINEL switches to APPROVAL mode.",
+  "Real Slack message. Real workspace.\nInteractive approval buttons.",
+  "Approved.",
+  "Redis max_connections: 50 --> 200.\nMetrics polling begins.",
+  "340 --> 180 --> 40 --> 0.",
+  "Recovery confirmed.",
+  "MTTR: 1.9 minutes.\nIndustry average: 41 minutes.\n$3,900 in incident costs avoided.",
+  "Postmortem generated.\nTimeline. Root cause. Follow-up tasks.\nEngineers wake up to this.",
+  "Two incidents. Simultaneously.\nTwo independent investigations.\nNo human coordination.",
+  "Every decision explained.\nEvery step logged.\nEvery action auditable.",
+  "SENTINEL.\nSelf-healing infrastructure intelligence.\nYour engineers slept through this."
+];
+
+let current = 0;
+const textEl = document.getElementById('text');
+const counterEl = document.getElementById('counter');
+
+function show(idx) {
+  textEl.classList.add('fade');
+  setTimeout(() => {
+    textEl.textContent = overlays[idx];
+    counterEl.textContent = `${idx + 1}/${overlays.length}`;
+    textEl.classList.remove('fade');
+  }, 200);
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') {
+    e.preventDefault();
+    current = Math.min(current + 1, overlays.length - 1);
+    show(current);
+  }
+  if (e.key === 'ArrowLeft') {
+    current = Math.max(current - 1, 0);
+    show(current);
+  }
+  if (e.key === 'Home') { current = 0; show(current); }
+  if (e.key === 'End') { current = overlays.length - 1; show(current); }
+});
+
+show(0);
+</script>
+</body>
+</html>
